@@ -169,218 +169,326 @@ const ResellerCustomizationTab = ({ userId }: Props) => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
-        <div className="p-4 sm:p-6 border-b border-border bg-muted/30">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <Palette className="w-5 h-5 text-primary" />
-                <h3 className="font-bold text-foreground">Personalização da Extensão</h3>
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+        {/* Form Column */}
+        <div className="flex-1 w-full space-y-6">
+          <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+            <div className="p-4 sm:p-6 border-b border-border bg-muted/20 backdrop-blur-sm sticky top-0 z-10 sm:static sm:backdrop-blur-none">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 bg-primary/10 rounded-xl border border-primary/20 shadow-inner">
+                    <Palette className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-foreground text-lg tracking-tight">Personalização da Extensão</h3>
+                    <p className="text-sm text-muted-foreground line-clamp-1">
+                      Sua marca, suas cores, sua identidade.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => setData(prev => ({ ...prev, ...defaultData, id: prev.id }))}
+                    className="text-muted-foreground hover:text-foreground hidden sm:flex"
+                  >
+                    Restaurar Padrões
+                  </Button>
+                  <Button onClick={handleSave} disabled={saving} className="gap-2 shadow-md hover:shadow-lg transition-all active:scale-95 px-6">
+                    {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                    Salvar
+                  </Button>
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Configure o visual e informações de suporte que seus clientes verão na extensão.
+            </div>
+
+            <div className="p-4 sm:p-6 space-y-8">
+              {/* Identidade */}
+              <section className="space-y-4">
+                <div className="flex items-center gap-2 pb-2 border-b border-border/50">
+                  <Type className="w-4 h-4 text-primary" />
+                  <h4 className="font-semibold text-foreground">Identidade da Marca</h4>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="extension_name" className="text-sm font-medium">Nome Comercial</Label>
+                    <Input
+                      id="extension_name"
+                      value={data.extension_name}
+                      onChange={e => updateField("extension_name", e.target.value)}
+                      placeholder="Ex: Nexxus PRO"
+                      maxLength={50}
+                      className="bg-background/50"
+                    />
+                    <p className="text-[11px] text-muted-foreground">Como sua marca aparecerá para os clientes.</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="primary_color" className="text-sm font-medium">Cor de Destaque</Label>
+                    <div className="flex items-center gap-3">
+                      <div className="relative group shrink-0">
+                        <input
+                          type="color"
+                          id="primary_color"
+                          value={data.primary_color}
+                          onChange={e => updateField("primary_color", e.target.value)}
+                          className="w-10 h-10 rounded-lg border border-border cursor-pointer appearance-none bg-transparent"
+                        />
+                        <div 
+                          className="absolute inset-0 rounded-lg pointer-events-none border border-black/5" 
+                          style={{ backgroundColor: data.primary_color }} 
+                        />
+                      </div>
+                      <Input
+                        value={data.primary_color}
+                        onChange={e => updateField("primary_color", e.target.value)}
+                        placeholder="#3B82F6"
+                        maxLength={7}
+                        className="flex-1 font-mono text-sm bg-background/50"
+                      />
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">Usada em botões e elementos de destaque.</p>
+                  </div>
+                </div>
+
+                {/* Logo Upload */}
+                <div className="space-y-3 pt-2">
+                  <Label className="text-sm font-medium flex items-center gap-2">
+                    <Image className="w-4 h-4" /> Logo da Extensão
+                  </Label>
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 p-4 rounded-lg border border-dashed border-border bg-muted/10">
+                    <div className="relative shrink-0">
+                      {data.custom_logo_url ? (
+                        <div className="relative group">
+                          <img
+                            src={data.custom_logo_url}
+                            alt="Logo"
+                            className="w-20 h-20 rounded-xl object-cover border-2 border-background shadow-md"
+                          />
+                          <button
+                            onClick={handleRemoveLogo}
+                            className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1.5 shadow-lg opacity-0 group-hover:opacity-100 transition-all hover:scale-110"
+                            title="Remover logo"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="w-20 h-20 rounded-xl border-2 border-dashed border-muted-foreground/30 flex items-center justify-center bg-muted/20">
+                          <Image className="w-8 h-8 text-muted-foreground/40" />
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="flex-1 space-y-2">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={handleLogoUpload}
+                        className="hidden"
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={uploading}
+                        className="gap-2 bg-background hover:bg-muted"
+                      >
+                        {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        {uploading ? "Enviando..." : "Substituir Imagem"}
+                      </Button>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        Recomendamos imagens quadradas (512x512px).<br />
+                        PNG ou WEBP com fundo transparente são ideais.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Suporte */}
+              <section className="space-y-4 pt-4 border-t border-border/50">
+                <div className="flex items-center gap-2 pb-2 border-b border-border/50">
+                  <MessageSquare className="w-4 h-4 text-primary" />
+                  <h4 className="font-semibold text-foreground">Canais de Atendimento</h4>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="support_url" className="flex items-center gap-2">
+                      <Globe className="w-3.5 h-3.5" /> Link do Site
+                    </Label>
+                    <Input
+                      id="support_url"
+                      value={data.support_url}
+                      onChange={e => updateField("support_url", e.target.value)}
+                      placeholder="https://suaempresa.com"
+                      type="url"
+                      className="bg-background/50"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="support_email" className="flex items-center gap-2">
+                      <Mail className="w-3.5 h-3.5" /> E-mail de Suporte
+                    </Label>
+                    <Input
+                      id="support_email"
+                      value={data.support_email}
+                      onChange={e => updateField("support_email", e.target.value)}
+                      placeholder="suporte@suaempresa.com"
+                      type="email"
+                      className="bg-background/50"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="support_whatsapp" className="flex items-center gap-2">
+                      <Phone className="w-3.5 h-3.5" /> WhatsApp Business
+                    </Label>
+                    <Input
+                      id="support_whatsapp"
+                      value={data.support_whatsapp}
+                      onChange={e => updateField("support_whatsapp", e.target.value)}
+                      placeholder="Ex: 5511999999999"
+                      className="bg-background/50"
+                    />
+                    <p className="text-[11px] text-muted-foreground">Apenas números (DDI + DDD + Número).</p>
+                  </div>
+                </div>
+              </section>
+
+              {/* Conteúdo */}
+              <section className="space-y-4 pt-4 border-t border-border/50">
+                <div className="flex items-center gap-2 pb-2 border-b border-border/50">
+                  <FileText className="w-4 h-4 text-primary" />
+                  <h4 className="font-semibold text-foreground">Mensagens da Interface</h4>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="welcome_message">Mensagem de Boas-vindas</Label>
+                    <Textarea
+                      id="welcome_message"
+                      value={data.welcome_message}
+                      onChange={e => updateField("welcome_message", e.target.value)}
+                      placeholder="Olá! Estamos felizes em ter você aqui. Ative sua chave abaixo."
+                      maxLength={200}
+                      rows={3}
+                      className="bg-background/50 resize-none"
+                    />
+                    <div className="flex justify-between items-center">
+                      <p className="text-[11px] text-muted-foreground">Exibida na tela de ativação da extensão.</p>
+                      <p className="text-[11px] text-muted-foreground">{data.welcome_message.length}/200</p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="footer_text">Texto de Rodapé (Copyright)</Label>
+                    <Input
+                      id="footer_text"
+                      value={data.footer_text}
+                      onChange={e => updateField("footer_text", e.target.value)}
+                      placeholder="© 2026 Nexxus PRO - Todos os direitos reservados"
+                      maxLength={100}
+                      className="bg-background/50"
+                    />
+                    <p className="text-[11px] text-muted-foreground">Aparece discretamente na base de todas as telas.</p>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        {/* Preview Column */}
+        <div className="w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
+          <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden flex flex-col">
+            <div className="p-4 border-b border-border bg-muted/10">
+              <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                Pré-visualização em Tempo Real
+              </h4>
+            </div>
+            
+            <div className="p-6 flex flex-col items-center">
+              {/* Fake Extension Shell */}
+              <div className="w-full max-w-[260px] aspect-[9/14] bg-background border-4 border-muted rounded-[2rem] shadow-2xl overflow-hidden relative flex flex-col">
+                {/* Header */}
+                <div className="p-4 border-b border-border flex items-center gap-2 bg-muted/5">
+                  <div className="w-2 h-2 rounded-full bg-red-400" />
+                  <div className="w-2 h-2 rounded-full bg-amber-400" />
+                  <div className="w-2 h-2 rounded-full bg-green-400" />
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 p-4 flex flex-col gap-4">
+                  {/* Extension Brand */}
+                  <div className="flex flex-col items-center gap-2 text-center py-2">
+                    {data.custom_logo_url ? (
+                      <img src={data.custom_logo_url} alt="Logo" className="w-12 h-12 rounded-xl object-cover shadow-sm border border-border" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-sm" style={{ backgroundColor: data.primary_color }}>
+                        <span className="text-white text-lg font-bold">{data.extension_name ? data.extension_name.charAt(0) : "N"}</span>
+                      </div>
+                    )}
+                    <span className="font-bold text-sm text-foreground truncate w-full">
+                      {data.extension_name || "Nexxus PRO"}
+                    </span>
+                  </div>
+
+                  {/* Welcome Message Box */}
+                  <div className="bg-muted/30 rounded-lg p-3 border border-border/50">
+                    <p className="text-[11px] text-foreground leading-relaxed italic">
+                      {data.welcome_message || "Bem-vindo! Use sua chave para ativar a extensão."}
+                    </p>
+                  </div>
+
+                  {/* Fake Actions */}
+                  <div className="space-y-2 mt-2">
+                    <div className="h-8 rounded-md w-full bg-muted/50 animate-pulse" />
+                    <div className="h-10 rounded-md w-full shadow-sm" style={{ backgroundColor: data.primary_color + '20', border: `1px solid ${data.primary_color}40` }}>
+                      <div className="h-full w-1/3 rounded-l-md" style={{ backgroundColor: data.primary_color }} />
+                    </div>
+                  </div>
+
+                  {/* Support Badges */}
+                  <div className="mt-auto pt-4 space-y-2">
+                    <p className="text-[9px] font-semibold text-muted-foreground uppercase tracking-wider text-center">Suporte</p>
+                    <div className="flex justify-center gap-1.5">
+                      {data.support_url && (
+                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px]" title="Site">
+                          <Globe className="w-3 h-3 text-muted-foreground" />
+                        </div>
+                      )}
+                      {data.support_email && (
+                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px]" title="Email">
+                          <Mail className="w-3 h-3 text-muted-foreground" />
+                        </div>
+                      )}
+                      {data.support_whatsapp && (
+                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px]" title="WhatsApp">
+                          <Phone className="w-3 h-3 text-muted-foreground" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="p-3 border-t border-border bg-muted/5">
+                  <p className="text-[9px] text-muted-foreground text-center line-clamp-1 opacity-70">
+                    {data.footer_text || "© 2026 Sua Empresa"}
+                  </p>
+                </div>
+              </div>
+              
+              <p className="mt-4 text-xs text-muted-foreground text-center px-4">
+                Esta é uma representação visual de como sua marca aparecerá na extensão dos seus clientes.
               </p>
             </div>
-            <Button onClick={handleSave} disabled={saving} className="gap-2">
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              Salvar
-            </Button>
           </div>
-        </div>
-
-        <div className="p-4 sm:p-6 space-y-6">
-          {/* Identidade */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <Type className="w-4 h-4 text-primary" /> Identidade
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="extension_name">Nome da Extensão</Label>
-                <Input
-                  id="extension_name"
-                  value={data.extension_name}
-                  onChange={e => updateField("extension_name", e.target.value)}
-                  placeholder="Nexxus PRO"
-                  maxLength={50}
-                />
-                <p className="text-[11px] text-muted-foreground">Nome exibido na interface da extensão.</p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="primary_color">Cor Principal</Label>
-                <div className="flex items-center gap-3">
-                  <input
-                    type="color"
-                    id="primary_color"
-                    value={data.primary_color}
-                    onChange={e => updateField("primary_color", e.target.value)}
-                    className="w-10 h-10 rounded-lg border border-border cursor-pointer"
-                  />
-                  <Input
-                    value={data.primary_color}
-                    onChange={e => updateField("primary_color", e.target.value)}
-                    placeholder="#3B82F6"
-                    maxLength={7}
-                    className="flex-1"
-                  />
-                </div>
-                <p className="text-[11px] text-muted-foreground">Cor principal dos botões e elementos da extensão.</p>
-              </div>
-            </div>
-
-            {/* Logo Upload */}
-            <div className="space-y-2">
-              <Label className="flex items-center gap-1.5">
-                <Image className="w-3.5 h-3.5" /> Logo da Extensão
-              </Label>
-              <div className="flex items-center gap-4">
-                {data.custom_logo_url ? (
-                  <div className="relative group">
-                    <img
-                      src={data.custom_logo_url}
-                      alt="Logo"
-                      className="w-16 h-16 rounded-full object-cover border-2 border-border"
-                    />
-                    <button
-                      onClick={handleRemoveLogo}
-                      className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                ) : (
-                  <div className="w-16 h-16 rounded-full border-2 border-dashed border-border flex items-center justify-center bg-muted/30">
-                    <Image className="w-6 h-6 text-muted-foreground" />
-                  </div>
-                )}
-                <div className="flex flex-col gap-2">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={handleLogoUpload}
-                    className="hidden"
-                  />
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploading}
-                    className="gap-2"
-                  >
-                    {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                    {uploading ? "Enviando..." : "Enviar Logo"}
-                  </Button>
-                  <p className="text-[11px] text-muted-foreground">PNG, JPG ou WEBP. Máx 2MB. Exibido no avatar do usuário.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Suporte */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-primary" /> Canais de Suporte
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="support_url" className="flex items-center gap-1.5">
-                  <Globe className="w-3.5 h-3.5" /> URL de Suporte
-                </Label>
-                <Input
-                  id="support_url"
-                  value={data.support_url}
-                  onChange={e => updateField("support_url", e.target.value)}
-                  placeholder="https://seusite.com/suporte"
-                  type="url"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="support_email" className="flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5" /> E-mail de Suporte
-                </Label>
-                <Input
-                  id="support_email"
-                  value={data.support_email}
-                  onChange={e => updateField("support_email", e.target.value)}
-                  placeholder="suporte@seudominio.com"
-                  type="email"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="support_whatsapp" className="flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5" /> WhatsApp de Suporte
-                </Label>
-                <Input
-                  id="support_whatsapp"
-                  value={data.support_whatsapp}
-                  onChange={e => updateField("support_whatsapp", e.target.value)}
-                  placeholder="5511999999999"
-                />
-                <p className="text-[11px] text-muted-foreground">Número com código do país, sem espaços ou sinais.</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Mensagens */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <FileText className="w-4 h-4 text-primary" /> Mensagens Personalizadas
-            </h4>
-            <div className="grid grid-cols-1 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="welcome_message">Mensagem de Boas-vindas</Label>
-                <Textarea
-                  id="welcome_message"
-                  value={data.welcome_message}
-                  onChange={e => updateField("welcome_message", e.target.value)}
-                  placeholder="Bem-vindo! Use sua chave para ativar a extensão."
-                  maxLength={200}
-                  rows={2}
-                />
-                <p className="text-[11px] text-muted-foreground">Exibida quando o cliente ativa a extensão pela primeira vez.</p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="footer_text">Texto do Rodapé</Label>
-                <Input
-                  id="footer_text"
-                  value={data.footer_text}
-                  onChange={e => updateField("footer_text", e.target.value)}
-                  placeholder="© 2026 Sua Empresa"
-                  maxLength={100}
-                />
-                <p className="text-[11px] text-muted-foreground">Texto exibido no rodapé da extensão.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Preview card */}
-      <div className="bg-card border border-border rounded-xl p-4 sm:p-6">
-        <h4 className="text-sm font-semibold text-foreground mb-4">Pré-visualização</h4>
-        <div className="bg-background border border-border rounded-lg p-4 max-w-sm mx-auto space-y-3">
-          <div className="flex items-center gap-2">
-            {data.custom_logo_url ? (
-              <img src={data.custom_logo_url} alt="Logo" className="w-8 h-8 rounded-full object-cover" />
-            ) : (
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: data.primary_color }}>
-                <span className="text-white text-xs font-bold">{data.extension_name.charAt(0)}</span>
-              </div>
-            )}
-            <span className="font-bold text-sm text-foreground">{data.extension_name || "Nexxus PRO"}</span>
-          </div>
-          {data.welcome_message && (
-            <p className="text-xs text-muted-foreground bg-muted/50 rounded-md p-2">{data.welcome_message}</p>
-          )}
-          <div className="flex flex-wrap gap-2 text-[10px] text-muted-foreground">
-            {data.support_url && <span className="bg-muted px-2 py-0.5 rounded">🌐 Site</span>}
-            {data.support_email && <span className="bg-muted px-2 py-0.5 rounded">📧 E-mail</span>}
-            {data.support_whatsapp && <span className="bg-muted px-2 py-0.5 rounded">📱 WhatsApp</span>}
-          </div>
-          {data.footer_text && (
-            <p className="text-[10px] text-muted-foreground text-center pt-2 border-t border-border">{data.footer_text}</p>
-          )}
         </div>
       </div>
     </div>
