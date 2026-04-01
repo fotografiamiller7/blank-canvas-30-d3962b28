@@ -10,9 +10,11 @@ import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Store, ArrowLeft, Clock, CreditCard, Package, Timer, Crown, RefreshCw, Key, Copy, CheckCircle2, History } from "lucide-react";
+import { Store, ArrowLeft, Clock, CreditCard, Package, Timer, Crown, RefreshCw, Key, Copy, CheckCircle2, History, Pencil, Check, X, Power, PowerOff, User } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
 
 const PaymentModal = lazy(() => import("@/components/PaymentModal"));
 
@@ -27,6 +29,9 @@ const Reseller = () => {
   const [activePackModal, setActivePackModal] = useState<{ credits?: number; price: number; tokenType?: string } | null>(null);
   const [renewModalOpen, setRenewModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("store");
+  const [editingCustomer, setEditingCustomer] = useState<string | null>(null);
+  const [customerNameInput, setCustomerNameInput] = useState("");
+  const [togglingKey, setTogglingKey] = useState<string | null>(null);
 
   const { data: myKeys = [], isLoading: loadingKeys, refetch: fetchMyKeys } = useQuery({
     queryKey: ["reseller-keys", user?.id],
@@ -125,6 +130,43 @@ const Reseller = () => {
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     toast({ title: "Chave copiada!", description: "A chave foi copiada para a área de transferência." });
+  };
+
+  const toggleKeyActive = async (keyId: string, currentState: boolean) => {
+    setTogglingKey(keyId);
+    try {
+      const { error } = await supabase
+        .from("keys")
+        .update({ is_active: !currentState } as any)
+        .eq("id", keyId);
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["reseller-keys"] });
+      toast({ title: !currentState ? "Chave ativada" : "Chave desativada", description: `A chave foi ${!currentState ? "ativada" : "desativada"} com sucesso.` });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível alterar o status da chave.", variant: "destructive" });
+    } finally {
+      setTogglingKey(null);
+    }
+  };
+
+  const saveCustomerName = async (keyId: string) => {
+    try {
+      const { error } = await supabase
+        .from("keys")
+        .update({ customer_name: customerNameInput.trim() || null } as any)
+        .eq("id", keyId);
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["reseller-keys"] });
+      setEditingCustomer(null);
+      toast({ title: "Cliente atualizado", description: "O nome do cliente foi salvo com sucesso." });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível salvar o nome do cliente.", variant: "destructive" });
+    }
+  };
+
+  const startEditCustomer = (keyId: string, currentName: string | null) => {
+    setEditingCustomer(keyId);
+    setCustomerNameInput(currentName || "");
   };
 
   if (subLoading || dataLoading) {
@@ -292,8 +334,10 @@ const Reseller = () => {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="w-[200px]">Chave</TableHead>
+                        <TableHead className="w-[180px]">Chave</TableHead>
                         <TableHead>Tipo</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Cliente</TableHead>
                         <TableHead>Uso</TableHead>
                         <TableHead>Expiração</TableHead>
                         <TableHead className="text-right">Ações</TableHead>
@@ -302,7 +346,7 @@ const Reseller = () => {
                     <TableBody>
                       {loadingKeys ? (
                         <TableRow>
-                          <TableCell colSpan={5} className="h-24 text-center">
+                          <TableCell colSpan={7} className="h-24 text-center">
                             <div className="flex items-center justify-center gap-2">
                               <RefreshCw className="w-4 h-4 animate-spin text-primary" />
                               <span className="text-sm text-muted-foreground">Carregando chaves...</span>
@@ -311,13 +355,13 @@ const Reseller = () => {
                         </TableRow>
                       ) : myKeys.length === 0 ? (
                         <TableRow>
-                          <TableCell colSpan={5} className="h-24 text-center text-muted-foreground text-sm">
+                          <TableCell colSpan={7} className="h-24 text-center text-muted-foreground text-sm">
                             Nenhuma chave encontrada em sua conta.
                           </TableCell>
                         </TableRow>
                       ) : (
                         myKeys.map((key) => (
-                          <TableRow key={key.id}>
+                          <TableRow key={key.id} className={key.is_active === false ? "opacity-50" : ""}>
                             <TableCell className="font-mono text-xs">
                               <div className="flex items-center gap-2">
                                 <span className="bg-muted px-2 py-1 rounded select-all">{key.key}</span>
@@ -327,6 +371,53 @@ const Reseller = () => {
                               <Badge variant="outline" className="text-[10px] capitalize">
                                 {key.type.includes('timed') ? formatDuration(key.type.split('_')[1]) : `${key.credit_limit} CR`}
                               </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-2">
+                                <Switch
+                                  checked={key.is_active !== false}
+                                  onCheckedChange={() => toggleKeyActive(key.id, key.is_active !== false)}
+                                  disabled={togglingKey === key.id}
+                                />
+                                <Badge variant={key.is_active !== false ? "default" : "secondary"} className="text-[10px]">
+                                  {key.is_active !== false ? "Ativa" : "Inativa"}
+                                </Badge>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              {editingCustomer === key.id ? (
+                                <div className="flex items-center gap-1">
+                                  <Input
+                                    value={customerNameInput}
+                                    onChange={(e) => setCustomerNameInput(e.target.value)}
+                                    placeholder="Nome do cliente"
+                                    className="h-7 text-xs w-32"
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter") saveCustomerName(key.id);
+                                      if (e.key === "Escape") setEditingCustomer(null);
+                                    }}
+                                    autoFocus
+                                  />
+                                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => saveCustomerName(key.id)}>
+                                    <Check className="w-3.5 h-3.5 text-green-500" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEditingCustomer(null)}>
+                                    <X className="w-3.5 h-3.5 text-destructive" />
+                                  </Button>
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-1.5 cursor-pointer group" onClick={() => startEditCustomer(key.id, (key as any).customer_name)}>
+                                  {(key as any).customer_name ? (
+                                    <span className="text-xs flex items-center gap-1">
+                                      <User className="w-3 h-3 text-muted-foreground" />
+                                      {(key as any).customer_name}
+                                    </span>
+                                  ) : (
+                                    <span className="text-xs text-muted-foreground italic">Definir cliente</span>
+                                  )}
+                                  <Pencil className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                                </div>
+                              )}
                             </TableCell>
                             <TableCell>
                               <div className="flex flex-col gap-1">
