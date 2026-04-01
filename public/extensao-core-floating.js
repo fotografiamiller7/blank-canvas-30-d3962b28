@@ -1105,7 +1105,7 @@
                 <div class="nexus-waiting-steps">
                     <div class="nexus-waiting-step"><span class="nexus-waiting-step-num">1</span> Acesse o Lovable e abra um projeto</div>
                     <div class="nexus-waiting-step"><span class="nexus-waiting-step-num">2</span> Aguarde a sincronização automática</div>
-                    <div class="nexus-waiting-step"><span class="nexus-waiting-step-num">3</span> Comece a usar o Nexus Pro! 🚀</div>
+                    <div class="nexus-waiting-step"><span class="nexus-waiting-step-num">3</span> Comece a usar o ${brandName}! 🚀</div>
                 </div>
             </div>
 
