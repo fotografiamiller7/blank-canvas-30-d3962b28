@@ -619,7 +619,9 @@
         #custom-api-chat-widget.nexus-dark .nexus-login-title { color: #f8fafc; }
         #custom-api-chat-widget.nexus-dark .nexus-user-card { background: rgba(15, 23, 42, 0.5); border-color: #1e293b; }
         #custom-api-chat-widget.nexus-dark .nexus-user-name { color: #f8fafc; }
-        #custom-api-chat-widget.nexus-dark .nexus-input { background: #0f172a; border-color: #1e293b; color: #f8fafc; }
+        #custom-api-chat-widget.nexus-dark .nexus-input { background: #0f172a; border-color: #1e293b; color: #f8fafc !important; caret-color: #f8fafc; }
+        #custom-api-chat-widget.nexus-dark .nexus-input:focus { background: #111827; border-color: #6366f1; color: #f8fafc !important; }
+        #custom-api-chat-widget.nexus-dark .nexus-input::placeholder { color: #64748b; }
         #custom-api-chat-widget.nexus-dark .nexus-shortcut-btn { background: #0f172a; border-color: #1e293b; color: #cbd5e1; }
         #custom-api-chat-widget.nexus-dark .nexus-action-btn:hover { background: rgba(255, 255, 255, 0.05); }
         #custom-api-chat-widget.nexus-dark .nexus-action-group { background: rgba(255, 255, 255, 0.05); }
