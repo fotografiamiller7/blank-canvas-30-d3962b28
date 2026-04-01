@@ -1,0 +1,281 @@
+import { useState, useEffect, useCallback, lazy, Suspense, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useResellerSubscription, isResellerActive } from "@/hooks/useResellerSubscription";
+import { useDashboardData } from "@/components/dashboard/useDashboardData";
+import SEOHead from "@/components/SEOHead";
+import DashboardHeader from "@/components/dashboard/DashboardHeader";
+import { toast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Store, ArrowLeft, Clock, CreditCard, Package, Timer, Crown, RefreshCw } from "lucide-react";
+
+const PaymentModal = lazy(() => import("@/components/PaymentModal"));
+
+const Reseller = () => {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const { data: subscription, isLoading: subLoading } = useResellerSubscription(user?.id);
+  const { data: dashData, isLoading: dataLoading } = useDashboardData(user?.id);
+
+  const [activePackModal, setActivePackModal] = useState<{ credits?: number; price: number; tokenType?: string } | null>(null);
+  const [renewModalOpen, setRenewModalOpen] = useState(false);
+
+  const isActive = isResellerActive(subscription);
+
+  // Redirect if not active reseller (after loading)
+  useEffect(() => {
+    if (!subLoading && !isActive) {
+      toast({ title: "Acesso negado", description: "Você não possui uma assinatura de revendedor ativa.", variant: "destructive" });
+      navigate("/dashboard");
+    }
+  }, [subLoading, isActive, navigate]);
+
+  // Get discount percentage from app_settings
+  const [discountPercent, setDiscountPercent] = useState(30);
+  const [resellerPrice, setResellerPrice] = useState(50);
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      const { data } = await supabase
+        .from("app_settings")
+        .select("key, value")
+        .in("key", ["reseller_discount_percentage", "reseller_monthly_price"]);
+      if (data) {
+        const discount = data.find(s => s.key === "reseller_discount_percentage");
+        if (discount) setDiscountPercent(Number(discount.value));
+        const price = data.find(s => s.key === "reseller_monthly_price");
+        if (price) setResellerPrice(Number(price.value));
+      }
+    };
+    fetchSettings();
+  }, []);
+
+  const packOptions = useMemo(() => {
+    if (!dashData?.packOptions) return [];
+    return dashData.packOptions.map(p => ({
+      ...p,
+      originalPrice: p.price,
+      price: Math.round(p.price * (1 - discountPercent / 100) * 100) / 100,
+    }));
+  }, [dashData?.packOptions, discountPercent]);
+
+  const timedOptions = useMemo(() => {
+    if (!dashData?.timedOptions) return [];
+    return dashData.timedOptions.map(t => ({
+      ...t,
+      originalPrice: t.price,
+      price: Math.round(t.price * (1 - discountPercent / 100) * 100) / 100,
+    }));
+  }, [dashData?.timedOptions, discountPercent]);
+
+  const handleSignOut = useCallback(async () => {
+    await signOut();
+    navigate("/");
+  }, [signOut, navigate]);
+
+  const handlePaymentSuccess = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ["dashboard-data"] });
+    queryClient.invalidateQueries({ queryKey: ["reseller-subscription"] });
+    setActivePackModal(null);
+    setRenewModalOpen(false);
+  }, [queryClient]);
+
+  const handleRenewSuccess = useCallback(() => {
+    supabase.functions.invoke("activate-reseller").then(() => {
+      queryClient.invalidateQueries({ queryKey: ["reseller-subscription"] });
+      toast({ title: "Assinatura renovada!", description: "Sua assinatura foi renovada por mais 30 dias." });
+    });
+    setRenewModalOpen(false);
+  }, [queryClient]);
+
+  const daysLeft = subscription ? Math.max(0, Math.ceil((new Date(subscription.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24))) : 0;
+
+  const formatDuration = (d: string) => {
+    const val = parseInt(d);
+    const unit = d.slice(-1);
+    if (unit === "h") return `${val} hora${val > 1 ? "s" : ""}`;
+    if (unit === "d") return `${val} dia${val > 1 ? "s" : ""}`;
+    return d;
+  };
+
+  if (subLoading || dataLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isActive) return null;
+
+  return (
+    <>
+      <SEOHead title="Painel de Revenda — Nexxus PRO" noindex />
+      <div className="min-h-screen bg-background">
+        <DashboardHeader
+          displayName={dashData?.profile?.username || user?.email || ""}
+          onSignOut={handleSignOut}
+        />
+
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-8" role="main">
+          {/* Back + Header */}
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")} className="shrink-0">
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <Store className="w-5 h-5 text-primary" />
+                <h1 className="text-xl sm:text-2xl font-bold text-foreground font-heading">Painel de Revenda</h1>
+              </div>
+              <p className="text-sm text-muted-foreground mt-0.5">Compre tokens com desconto exclusivo e revenda para seus clientes.</p>
+            </div>
+          </div>
+
+          {/* Subscription Status Card */}
+          <div className="bg-card border border-border rounded-2xl p-4 sm:p-6 animate-fade-in">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-xl bg-primary/10">
+                  <Crown className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-foreground">Assinatura Revendedor</span>
+                    <Badge variant={daysLeft <= 7 ? "destructive" : "default"} className="text-[10px] uppercase">
+                      {daysLeft <= 0 ? "Expirada" : `${daysLeft} dias restantes`}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    Expira em {new Date(subscription?.expires_at || "").toLocaleDateString("pt-BR")}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground font-medium bg-muted px-3 py-1 rounded-full">
+                  {discountPercent}% de desconto
+                </span>
+                {daysLeft <= 7 && (
+                  <Button size="sm" onClick={() => setRenewModalOpen(true)} className="gap-1.5 text-xs font-bold">
+                    <RefreshCw className="w-3.5 h-3.5" /> Renovar
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Pack Credits Section */}
+          {packOptions.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 px-1">
+                <Package className="w-4 h-4 text-primary" /> Packs de Créditos
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {packOptions.map((pack) => (
+                  <div key={pack.key} className="bg-card border border-border rounded-xl p-5 flex flex-col justify-between hover:border-primary/40 transition-colors">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-lg font-black text-foreground">{pack.credits} créditos</span>
+                        <Badge variant="secondary" className="text-[10px]">-{discountPercent}%</Badge>
+                      </div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-2xl font-black text-primary">R${pack.price.toFixed(2)}</span>
+                        <span className="text-xs text-muted-foreground line-through">R${pack.originalPrice.toFixed(2)}</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        R${(pack.price / pack.credits).toFixed(2)}/crédito
+                      </p>
+                    </div>
+                    <Button
+                      onClick={() => setActivePackModal({ credits: pack.credits, price: pack.price, tokenType: `pack_${pack.credits}` })}
+                      className="mt-4 w-full font-bold text-xs uppercase tracking-wider gap-1.5"
+                      size="sm"
+                    >
+                      <CreditCard className="w-3.5 h-3.5" /> Comprar
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Timed Tokens Section */}
+          {timedOptions.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 px-1">
+                <Timer className="w-4 h-4 text-primary" /> Tokens por Período
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {timedOptions.map((opt) => (
+                  <div key={opt.key} className="bg-card border border-border rounded-xl p-5 flex flex-col justify-between hover:border-primary/40 transition-colors">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-lg font-black text-foreground">{formatDuration(opt.duration)}</span>
+                        <Badge variant="secondary" className="text-[10px]">-{discountPercent}%</Badge>
+                      </div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-2xl font-black text-primary">R${opt.price.toFixed(2)}</span>
+                        <span className="text-xs text-muted-foreground line-through">R${opt.originalPrice.toFixed(2)}</span>
+                      </div>
+                    </div>
+                    <Button
+                      onClick={() => setActivePackModal({ price: opt.price, tokenType: `timed_${opt.duration}` })}
+                      className="mt-4 w-full font-bold text-xs uppercase tracking-wider gap-1.5"
+                      size="sm"
+                    >
+                      <CreditCard className="w-3.5 h-3.5" /> Comprar
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Footer */}
+          <footer className="pt-8 pb-4 text-center border-t border-border/40">
+            <p className="text-xs text-muted-foreground">
+              © {new Date().getFullYear()} Nexxus PRO. Todos os direitos reservados.
+            </p>
+          </footer>
+
+          {/* Payment Modals */}
+          {user && activePackModal && (
+            <Suspense fallback={null}>
+              <PaymentModal
+                open={!!activePackModal}
+                onClose={() => setActivePackModal(null)}
+                onSuccess={handlePaymentSuccess}
+                userId={user.id}
+                price={activePackModal.price}
+                tokenType={activePackModal.tokenType || "pack"}
+                creditAmount={activePackModal.credits}
+                isReseller={true}
+              />
+            </Suspense>
+          )}
+
+          {user && renewModalOpen && (
+            <Suspense fallback={null}>
+              <PaymentModal
+                open={renewModalOpen}
+                onClose={() => setRenewModalOpen(false)}
+                onSuccess={handleRenewSuccess}
+                userId={user.id}
+                price={resellerPrice}
+                tokenType="reseller_subscription"
+              />
+            </Suspense>
+          )}
+        </main>
+      </div>
+    </>
+  );
+};
+
+export default Reseller;
