@@ -6,7 +6,6 @@
   var TOKEN_KEY = "lovable_pro_license";
   var DARK_KEY = "nexus_dark_mode";
 
-  // Detect system/saved dark mode
   var isDark =
     localStorage.getItem(DARK_KEY) === "1" ||
     (localStorage.getItem(DARK_KEY) === null &&
@@ -19,158 +18,126 @@
       #nexus-login-shell * { box-sizing: border-box; margin: 0; padding: 0; }
       #nexus-login-overlay {
         position: fixed; inset: 0; z-index: 999999;
-        background: rgba(0,0,0,0.4); backdrop-filter: blur(8px);
+        background: rgba(0,0,0,0.35); backdrop-filter: blur(6px);
         display: flex; align-items: center; justify-content: center;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         animation: nxFadeIn 0.3s ease;
       }
       @keyframes nxFadeIn { from { opacity: 0; } to { opacity: 1; } }
-      @keyframes nxSlideUp { 
-        from { opacity: 0; transform: translateY(20px) scale(0.95); } 
-        to { opacity: 1; transform: translateY(0) scale(1); } 
-      }
-      @keyframes nxPulse {
-        0% { transform: scale(1); }
-        50% { transform: scale(1.02); }
-        100% { transform: scale(1); }
-      }
-      
+      @keyframes nxSlideUp { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
       .nx-card {
-        width: 360px; max-width: 90vw;
-        border-radius: 24px;
-        padding: 40px 32px;
-        display: flex; flex-direction: column; gap: 24px;
-        animation: nxSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+        width: 380px; max-width: 92vw;
+        border-radius: 20px;
+        padding: 28px 28px 24px;
+        display: flex; flex-direction: column; gap: 0;
+        animation: nxSlideUp 0.35s ease;
         position: relative;
-        overflow: hidden;
       }
       .nx-card.nx-light {
         background: #ffffff;
-        color: #1f2937;
-        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05);
+        color: #1a1a2e;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.04);
       }
       .nx-card.nx-dark {
-        background: #0f172a;
-        color: #f8fafc;
+        background: #13131a;
+        color: #e4e4ef;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
       }
 
-      .nx-header {
-        text-align: center;
-        margin-bottom: 8px;
+      /* Top bar: dot + theme toggle */
+      .nx-topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(0,0,0,0.06);
       }
-      .nx-logo {
-        width: 48px; height: 48px;
-        background: linear-gradient(135deg, #6366f1, #a855f7);
-        border-radius: 12px;
-        margin: 0 auto 16px;
-        display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+      .nx-card.nx-dark .nx-topbar {
+        border-bottom-color: rgba(255,255,255,0.06);
       }
-      .nx-logo svg { width: 28px; height: 28px; fill: white; }
+      .nx-dot {
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        background: #4f6ef7;
+      }
+      .nx-theme-toggle {
+        width: 28px; height: 28px;
+        border-radius: 6px; border: none;
+        cursor: pointer; display: flex;
+        align-items: center; justify-content: center;
+        background: transparent;
+        transition: background 0.2s;
+      }
+      .nx-theme-toggle svg {
+        width: 18px; height: 18px;
+      }
+      .nx-card.nx-light .nx-theme-toggle { color: #6b7280; }
+      .nx-card.nx-dark .nx-theme-toggle { color: #9ca3af; }
+      .nx-card.nx-light .nx-theme-toggle:hover { background: #f3f4f6; }
+      .nx-card.nx-dark .nx-theme-toggle:hover { background: #1e1e2a; }
 
-      .nx-title {
-        font-size: 20px; font-weight: 700; color: inherit;
-        margin-bottom: 4px;
+      /* Content */
+      .nx-body {
+        padding: 28px 0 0;
+        display: flex; flex-direction: column; gap: 20px;
       }
-      .nx-subtitle {
-        font-size: 14px; font-weight: 400; opacity: 0.7;
+      .nx-text {
+        font-size: 15px; font-weight: 400; line-height: 1.5;
       }
+      .nx-card.nx-light .nx-text { color: #4b5563; }
+      .nx-card.nx-dark .nx-text { color: #9ca3af; }
 
-      .nx-input-group {
-        display: flex; flex-direction: column; gap: 8px;
-      }
       .nx-input {
-        width: 100%; height: 52px;
-        border-radius: 14px;
+        width: 100%; height: 50px;
+        border-radius: 12px;
         padding: 0 16px;
-        font-size: 15px;
+        font-size: 14px;
         outline: none;
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: border-color 0.2s, box-shadow 0.2s;
         font-family: inherit;
       }
       .nx-card.nx-light .nx-input {
-        background: #f3f4f6;
-        border: 2px solid transparent;
-        color: #111827;
+        background: #ffffff;
+        border: 1.5px solid #e5e7eb;
+        color: #1a1a2e;
       }
       .nx-card.nx-light .nx-input:focus {
-        background: #ffffff;
-        border-color: #6366f1;
-        box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
+        border-color: #4f6ef7;
+        box-shadow: 0 0 0 3px rgba(79,110,247,0.1);
       }
       .nx-card.nx-dark .nx-input {
-        background: #1e293b;
-        border: 2px solid transparent;
-        color: #f8fafc;
+        background: #1e1e2a;
+        border: 1.5px solid #2d2d3d;
+        color: #e4e4ef;
       }
       .nx-card.nx-dark .nx-input:focus {
-        background: #0f172a;
-        border-color: #818cf8;
-        box-shadow: 0 0 0 4px rgba(129,140,248,0.2);
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
       }
-      .nx-input::placeholder { color: #94a3b8; }
+      .nx-input::placeholder { color: #9ca3b0; }
 
       .nx-btn {
-        width: 100%; height: 52px;
-        border: none; border-radius: 14px;
-        font-size: 16px; font-weight: 600;
+        width: 100%; height: 50px;
+        border: none; border-radius: 12px;
+        font-size: 15px; font-weight: 700;
         color: #fff; cursor: pointer;
-        background: linear-gradient(135deg, #6366f1, #4f46e5);
-        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        display: flex; align-items: center; justify-content: center;
-        gap: 8px;
+        background: #4f6ef7;
+        transition: background 0.2s, transform 0.15s, box-shadow 0.15s;
+        letter-spacing: 0.2px;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
       }
       .nx-btn:hover:not(:disabled) {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
-        background: linear-gradient(135deg, #4f46e5, #4338ca);
+        background: #4361ee;
+        box-shadow: 0 4px 16px rgba(79,110,247,0.3);
       }
       .nx-btn:active:not(:disabled) {
-        transform: translateY(0) scale(0.98);
+        transform: scale(0.98);
       }
       .nx-btn:disabled {
-        opacity: 0.7; cursor: not-allowed;
-        filter: grayscale(0.5);
+        opacity: 0.6; cursor: not-allowed;
       }
 
-      .nx-msg {
-        font-size: 13px; text-align: center;
-        padding: 12px; border-radius: 12px;
-        display: none;
-        animation: nxFadeIn 0.3s ease;
-        line-height: 1.4;
-      }
-      .nx-msg.nx-error {
-        display: block;
-        background: rgba(239,68,68,0.1);
-        color: #ef4444;
-        border: 1px solid rgba(239,68,68,0.2);
-      }
-      .nx-msg.nx-success {
-        display: block;
-        background: rgba(34,197,94,0.1);
-        color: #10b981;
-        border: 1px solid rgba(34,197,94,0.2);
-      }
-
-      .nx-theme-toggle {
-        position: absolute; top: 16px; right: 16px;
-        width: 36px; height: 36px;
-        border-radius: 10px; border: none;
-        cursor: pointer; display: flex;
-        align-items: center; justify-content: center;
-        font-size: 18px; transition: all 0.2s;
-        z-index: 10;
-      }
-      .nx-card.nx-light .nx-theme-toggle { background: #f3f4f6; color: #4b5563; }
-      .nx-card.nx-dark .nx-theme-toggle { background: #1e293b; color: #94a3b8; }
-      .nx-card:hover .nx-theme-toggle { opacity: 1; }
-      .nx-theme-toggle:hover { transform: rotate(15deg) scale(1.1); }
-      
       .nx-loading-spinner {
-        width: 20px; height: 20px;
+        width: 18px; height: 18px;
         border: 2px solid rgba(255,255,255,0.3);
         border-radius: 50%;
         border-top-color: #fff;
@@ -180,29 +147,60 @@
       @keyframes nxSpin { to { transform: rotate(360deg); } }
       .nx-btn.loading .nx-loading-spinner { display: block; }
       .nx-btn.loading span { display: none; }
+
+      .nx-msg {
+        font-size: 13px; text-align: center;
+        padding: 10px 12px; border-radius: 10px;
+        display: none;
+        animation: nxFadeIn 0.2s ease;
+        line-height: 1.4;
+      }
+      .nx-msg.nx-error {
+        display: block;
+        background: rgba(239,68,68,0.08);
+        color: #ef4444;
+        border: 1px solid rgba(239,68,68,0.15);
+      }
+      .nx-msg.nx-success {
+        display: block;
+        background: rgba(34,197,94,0.08);
+        color: #22c55e;
+        border: 1px solid rgba(34,197,94,0.15);
+      }
+
+      /* Bottom divider */
+      .nx-bottom {
+        margin-top: 20px;
+        border-top: 1px solid rgba(0,0,0,0.06);
+        padding-top: 8px;
+      }
+      .nx-card.nx-dark .nx-bottom {
+        border-top-color: rgba(255,255,255,0.06);
+      }
     </style>
     <div id="nexus-login-overlay">
       <div class="nx-card ${isDark ? "nx-dark" : "nx-light"}">
-        <button class="nx-theme-toggle" id="nx-theme-btn" title="Alternar tema">${isDark ? "☀️" : "🌙"}</button>
-        
-        <div class="nx-header">
-          <div class="nx-logo">
-            <svg viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z"/></svg>
-          </div>
-          <h1 class="nx-title">Bem-vindo ao Nexus</h1>
-          <p class="nx-subtitle">Ative sua licença para começar</p>
+        <div class="nx-topbar">
+          <div class="nx-dot"></div>
+          <button class="nx-theme-toggle" id="nx-theme-btn" title="Alternar tema">
+            ${isDark
+              ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+              : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+            }
+          </button>
         </div>
 
-        <div class="nx-input-group">
-          <input class="nx-input" id="nx-key-input" type="text" placeholder="Insira sua chave de licença" autocomplete="off" spellcheck="false" />
+        <div class="nx-body">
+          <p class="nx-text">Insira sua chave para ativar a extensão.</p>
+          <input class="nx-input" id="nx-key-input" type="text" placeholder="Sua chave de licença..." autocomplete="off" spellcheck="false" />
+          <button class="nx-btn" id="nx-activate-btn">
+            <div class="nx-loading-spinner"></div>
+            <span>Ativar Licença</span>
+          </button>
+          <div class="nx-msg" id="nx-msg"></div>
         </div>
 
-        <button class="nx-btn" id="nx-activate-btn">
-          <div class="nx-loading-spinner"></div>
-          <span>Ativar Licença</span>
-        </button>
-        
-        <div class="nx-msg" id="nx-msg"></div>
+        <div class="nx-bottom"></div>
       </div>
     </div>
   `;
@@ -215,15 +213,16 @@
   var card = shell.querySelector(".nx-card");
   var themeBtn = document.getElementById("nx-theme-btn");
 
-  // Theme toggle
+  var sunSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  var moonSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
   themeBtn.addEventListener("click", function () {
     isDark = !isDark;
     localStorage.setItem(DARK_KEY, isDark ? "1" : "0");
     card.className = "nx-card " + (isDark ? "nx-dark" : "nx-light");
-    themeBtn.textContent = isDark ? "☀️" : "🌙";
+    themeBtn.innerHTML = isDark ? sunSVG : moonSVG;
   });
 
-  // Activate
   function activate() {
     var key = input.value.trim();
     if (!key) {
