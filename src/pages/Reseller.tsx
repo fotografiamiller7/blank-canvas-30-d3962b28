@@ -460,6 +460,12 @@ const Reseller = () => {
                 </div>
               </div>
             </TabsContent>
+
+            <TabsContent value="customization">
+              <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>}>
+                {user && <ResellerCustomizationTab userId={user.id} />}
+              </Suspense>
+            </TabsContent>
           </Tabs>
 
           {/* Footer */}
