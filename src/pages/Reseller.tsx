@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 
 const PaymentModal = lazy(() => import("@/components/PaymentModal"));
+const ResellerCustomizationTab = lazy(() => import("@/components/reseller/ResellerCustomizationTab"));
 
 const Reseller = () => {
   const { user, signOut } = useAuth();
