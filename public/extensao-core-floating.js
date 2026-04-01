@@ -1073,7 +1073,8 @@
                 }
             </div>
 
-            ${
+            ${brandWelcome ? `<div style="padding: 10px 12px; border-radius: 12px; background: #f0f9ff; border: 1px solid #e0f2fe; font-size: 12px; color: #0369a1; line-height: 1.5;">${brandWelcome}</div>` : ''}
+
               isPack && currentCreditLimit
                 ? `
             <div id="credit-container" class="nexus-credits-box">
