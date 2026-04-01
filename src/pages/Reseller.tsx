@@ -132,7 +132,42 @@ const Reseller = () => {
     toast({ title: "Chave copiada!", description: "A chave foi copiada para a área de transferência." });
   };
 
-  if (subLoading || dataLoading) {
+  const toggleKeyActive = async (keyId: string, currentState: boolean) => {
+    setTogglingKey(keyId);
+    try {
+      const { error } = await supabase
+        .from("keys")
+        .update({ is_active: !currentState } as any)
+        .eq("id", keyId);
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["reseller-keys"] });
+      toast({ title: !currentState ? "Chave ativada" : "Chave desativada", description: `A chave foi ${!currentState ? "ativada" : "desativada"} com sucesso.` });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível alterar o status da chave.", variant: "destructive" });
+    } finally {
+      setTogglingKey(null);
+    }
+  };
+
+  const saveCustomerName = async (keyId: string) => {
+    try {
+      const { error } = await supabase
+        .from("keys")
+        .update({ customer_name: customerNameInput.trim() || null } as any)
+        .eq("id", keyId);
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["reseller-keys"] });
+      setEditingCustomer(null);
+      toast({ title: "Cliente atualizado", description: "O nome do cliente foi salvo com sucesso." });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível salvar o nome do cliente.", variant: "destructive" });
+    }
+  };
+
+  const startEditCustomer = (keyId: string, currentName: string | null) => {
+    setEditingCustomer(keyId);
+    setCustomerNameInput(currentName || "");
+  };
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
