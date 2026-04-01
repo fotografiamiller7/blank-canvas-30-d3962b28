@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Save, Palette, MessageSquare, Globe, Mail, Phone, Type, FileText, Loader2, Upload, Trash2, Image } from "lucide-react";
+import { Save, Palette, MessageSquare, Globe, Mail, Phone, Type, FileText, Loader2, Upload, Trash2, Image, Sun, Moon, Volume2, VolumeX, PanelRight, Move, Settings, Minimize2, Sparkles, HelpCircle, LogOut, CheckCircle2, Clock, Zap, Paperclip, Mic, Target, Send, ShieldOff, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
+import nexusIcon from "@/assets/nexus-icon.png";
 
 interface CustomizationData {
   id?: string;
@@ -40,6 +43,12 @@ const ResellerCustomizationTab = ({ userId }: Props) => {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Preview State
+  const [previewScreen, setPreviewScreen] = useState<"login" | "chat">("login");
+  const [previewDarkMode, setPreviewDarkMode] = useState(false);
+  const [previewSound, setPreviewSound] = useState(true);
+  const [previewLayout, setPreviewLayout] = useState<"floating" | "sidebar">("floating");
 
   useEffect(() => {
     const fetchCustomization = async () => {
@@ -410,82 +419,189 @@ const ResellerCustomizationTab = ({ userId }: Props) => {
                 <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
                 Pré-visualização em Tempo Real
               </h4>
+              <div className="flex items-center gap-1">
+                <Button 
+                  variant={previewScreen === "login" ? "secondary" : "ghost"} 
+                  size="sm" 
+                  onClick={() => setPreviewScreen("login")}
+                  className="h-7 text-[10px] font-bold"
+                >
+                  Login
+                </Button>
+                <Button 
+                  variant={previewScreen === "chat" ? "secondary" : "ghost"} 
+                  size="sm" 
+                  onClick={() => setPreviewScreen("chat")}
+                  className="h-7 text-[10px] font-bold"
+                >
+                  Chat
+                </Button>
+              </div>
             </div>
             
-            <div className="p-6 flex flex-col items-center">
+            <div className="p-6 flex flex-col items-center bg-muted/5">
               {/* Fake Extension Shell */}
-              <div className="w-full max-w-[260px] aspect-[9/14] bg-background border-4 border-muted rounded-[2rem] shadow-2xl overflow-hidden relative flex flex-col">
+              <motion.div
+                layout
+                initial={false}
+                className={cn(
+                  "relative flex flex-col overflow-hidden transition-all duration-500 shadow-2xl",
+                  "rounded-[2.5rem] border-8 border-slate-800",
+                  previewDarkMode
+                    ? "bg-slate-950 text-slate-100"
+                    : "bg-white text-slate-900",
+                  "w-full max-w-[280px] min-h-[480px] max-h-[520px]",
+                )}
+              >
                 {/* Header */}
-                <div className="p-4 border-b border-border flex items-center gap-2 bg-muted/5">
-                  <div className="w-2 h-2 rounded-full bg-red-400" />
-                  <div className="w-2 h-2 rounded-full bg-amber-400" />
-                  <div className="w-2 h-2 rounded-full bg-green-400" />
+                <div className="flex items-center justify-between p-4 shrink-0 border-b border-border/10">
+                  <div className="flex items-center gap-2">
+                    <div className="relative">
+                      <div className="w-2.5 h-2.5 rounded-full shadow-[0_0_10px_rgba(var(--primary),0.6)]" style={{ backgroundColor: data.primary_color }} />
+                      <div className="absolute inset-0 w-2.5 h-2.5 rounded-full animate-ping opacity-50" style={{ backgroundColor: data.primary_color }} />
+                    </div>
+                    <span className="text-xs font-bold tracking-tight">{data.extension_name || "Nexus Pro"}</span>
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    <button onClick={() => setPreviewSound(!previewSound)} className={cn("p-1 rounded-lg transition-colors", previewSound ? "text-primary" : "text-muted-foreground")} style={{ color: previewSound ? data.primary_color : undefined }}>
+                      {previewSound ? <Volume2 size={12} /> : <VolumeX size={12} />}
+                    </button>
+                    <button onClick={() => setPreviewLayout(previewLayout === "floating" ? "sidebar" : "floating")} className={cn("p-1 rounded-lg transition-colors", previewLayout === "sidebar" ? "text-primary" : "text-muted-foreground")} style={{ color: previewLayout === "sidebar" ? data.primary_color : undefined }}>
+                      {previewLayout === "sidebar" ? <PanelRight size={12} /> : <Move size={12} />}
+                    </button>
+                    <button onClick={() => setPreviewDarkMode(!previewDarkMode)} className="p-1 rounded-lg transition-colors text-muted-foreground">
+                      {previewDarkMode ? <Sun size={12} /> : <Moon size={12} />}
+                    </button>
+                    <button className="p-1 rounded-lg transition-colors text-muted-foreground">
+                      <Settings size={12} />
+                    </button>
+                  </div>
                 </div>
 
-                {/* Content */}
-                <div className="flex-1 p-4 flex flex-col gap-4">
-                  {/* Extension Brand */}
-                  <div className="flex flex-col items-center gap-2 text-center py-2">
-                    {data.custom_logo_url ? (
-                      <img src={data.custom_logo_url} alt="Logo" className="w-12 h-12 rounded-xl object-cover shadow-sm border border-border" />
+                <div className="flex-1 p-5 overflow-y-auto custom-scrollbar flex flex-col gap-4">
+                  <AnimatePresence mode="wait">
+                    {previewScreen === "login" ? (
+                      <motion.div
+                        key="login"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className="flex flex-col gap-5 py-2"
+                      >
+                        <div className="text-center space-y-2">
+                          <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto bg-muted/20 overflow-hidden">
+                            {data.custom_logo_url ? (
+                              <img src={data.custom_logo_url} alt="Logo" className="w-full h-full object-cover" />
+                            ) : (
+                              <Sparkles style={{ color: data.primary_color }} size={28} />
+                            )}
+                          </div>
+                          <h3 className="text-md font-bold">Boas-vindas</h3>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed italic">
+                            {data.welcome_message || "Insira sua chave para ativar o poder total da extensão em seu navegador."}
+                          </p>
+                        </div>
+
+                        <div className="space-y-3">
+                          <div className="h-10 px-4 bg-muted/20 border border-border/50 rounded-xl text-[11px] flex items-center text-muted-foreground">
+                            Sua chave de licença...
+                          </div>
+                          <button
+                            className="w-full py-2.5 text-white rounded-xl text-[11px] font-bold transition-all shadow-lg active:scale-[0.98]"
+                            style={{ backgroundColor: data.primary_color, boxShadow: `0 4px 12px ${data.primary_color}33` }}
+                          >
+                            Ativar Licença
+                          </button>
+                          <button className="w-full py-2.5 bg-muted/20 border border-border/50 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-2">
+                            <HelpCircle size={14} />
+                            {data.support_whatsapp ? "Obter suporte" : "Obter chave"}
+                          </button>
+                        </div>
+
+                        {data.support_url && (
+                          <div className="text-[10px] font-medium text-center text-muted-foreground hover:text-primary transition-colors flex items-center justify-center gap-1 cursor-pointer">
+                            <span>🎬</span> Ver tutorial
+                          </div>
+                        )}
+                      </motion.div>
                     ) : (
-                      <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-sm" style={{ backgroundColor: data.primary_color }}>
-                        <span className="text-white text-lg font-bold">{data.extension_name ? data.extension_name.charAt(0) : "N"}</span>
-                      </div>
+                      <motion.div
+                        key="chat"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className="flex flex-col gap-4"
+                      >
+                        {/* User Info */}
+                        <div className={cn("p-3 rounded-xl border border-border/50 flex flex-col gap-3 bg-muted/10")}>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-[9px] font-bold" style={{ backgroundColor: data.primary_color }}>
+                                U1
+                              </div>
+                              <div>
+                                <div className="text-[10px] font-bold">User001</div>
+                                <div className="flex items-center gap-1 text-[8px]">
+                                  <span className="px-1 py-0.5 rounded text-white font-black uppercase text-[7px]" style={{ backgroundColor: data.primary_color }}>PRO</span>
+                                  <span className="text-muted-foreground font-mono">e6d6fb...</span>
+                                  <CheckCircle2 size={9} className="text-emerald-500" />
+                                </div>
+                              </div>
+                            </div>
+                            <button className="p-1.5 rounded-lg hover:bg-destructive/10 text-destructive/70 transition-colors">
+                              <LogOut size={14} />
+                            </button>
+                          </div>
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between text-[8px] font-bold text-muted-foreground uppercase tracking-widest">
+                              <div className="flex items-center gap-1">
+                                <Clock size={9} /> Expira em 30d
+                              </div>
+                              <span>100%</span>
+                            </div>
+                            <div className="h-1 bg-muted rounded-full overflow-hidden">
+                              <div className="h-full bg-emerald-500 w-[100%]" />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Input Area */}
+                        <div className="relative flex flex-col gap-2 mt-2">
+                          <div className="w-full h-24 p-3 rounded-xl bg-muted/20 border border-border/50 text-[11px] text-muted-foreground">
+                            Como posso te ajudar hoje?
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-1">
+                              <button className="p-1.5 rounded-lg bg-muted/20 text-muted-foreground"><Paperclip size={14} /></button>
+                              <button className="p-1.5 rounded-lg bg-muted/20 text-muted-foreground"><Mic size={14} /></button>
+                              <button className="p-1.5 rounded-lg bg-muted/20 text-muted-foreground"><Target size={14} /></button>
+                            </div>
+                            <button className="p-1.5 rounded-lg text-white" style={{ backgroundColor: data.primary_color }}>
+                              <Send size={14} />
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
                     )}
-                    <span className="font-bold text-sm text-foreground truncate w-full">
-                      {data.extension_name || "Nexxus PRO"}
-                    </span>
-                  </div>
-
-                  {/* Welcome Message Box */}
-                  <div className="bg-muted/30 rounded-lg p-3 border border-border/50">
-                    <p className="text-[11px] text-foreground leading-relaxed italic">
-                      {data.welcome_message || "Bem-vindo! Use sua chave para ativar a extensão."}
-                    </p>
-                  </div>
-
-                  {/* Fake Actions */}
-                  <div className="space-y-2 mt-2">
-                    <div className="h-8 rounded-md w-full bg-muted/50 animate-pulse" />
-                    <div className="h-10 rounded-md w-full shadow-sm" style={{ backgroundColor: data.primary_color + '20', border: `1px solid ${data.primary_color}40` }}>
-                      <div className="h-full w-1/3 rounded-l-md" style={{ backgroundColor: data.primary_color }} />
-                    </div>
-                  </div>
-
-                  {/* Support Badges */}
-                  <div className="mt-auto pt-4 space-y-2">
-                    <p className="text-[9px] font-semibold text-muted-foreground uppercase tracking-wider text-center">Suporte</p>
-                    <div className="flex justify-center gap-1.5">
-                      {data.support_url && (
-                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px]" title="Site">
-                          <Globe className="w-3 h-3 text-muted-foreground" />
-                        </div>
-                      )}
-                      {data.support_email && (
-                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px]" title="Email">
-                          <Mail className="w-3 h-3 text-muted-foreground" />
-                        </div>
-                      )}
-                      {data.support_whatsapp && (
-                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px]" title="WhatsApp">
-                          <Phone className="w-3 h-3 text-muted-foreground" />
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                  </AnimatePresence>
                 </div>
 
                 {/* Footer */}
-                <div className="p-3 border-t border-border bg-muted/5">
-                  <p className="text-[9px] text-muted-foreground text-center line-clamp-1 opacity-70">
-                    {data.footer_text || "© 2026 Sua Empresa"}
+                <div className="p-3 border-t border-border/10 flex flex-col items-center gap-2">
+                  <div className="flex items-center gap-3">
+                    {data.support_url && <Globe size={12} className="text-muted-foreground" />}
+                    {data.support_email && <Mail size={12} className="text-muted-foreground" />}
+                    {data.support_whatsapp && <Phone size={12} className="text-muted-foreground" />}
+                  </div>
+                  <p className="text-[9px] text-muted-foreground text-center opacity-70">
+                    {data.footer_text || "© 2026 Nexxus PRO"}
                   </p>
                 </div>
-              </div>
+              </motion.div>
               
-              <p className="mt-4 text-xs text-muted-foreground text-center px-4">
-                Esta é uma representação visual de como sua marca aparecerá na extensão dos seus clientes.
+              <p className="mt-6 text-xs text-muted-foreground text-center px-4 max-w-[240px]">
+                Esta é a visualização real de como sua marca aparecerá na extensão.
               </p>
             </div>
           </div>
