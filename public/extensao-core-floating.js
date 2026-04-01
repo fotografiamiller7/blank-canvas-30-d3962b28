@@ -964,6 +964,12 @@
         promptTemplates.push(...data.templates);
         renderShortcutsGrid();
       }
+      // Persist branding for next session
+      if (data.branding) {
+        localStorage.setItem("nexus_branding", JSON.stringify(data.branding));
+      } else {
+        localStorage.removeItem("nexus_branding");
+      }
       return data;
     } catch (error) {
       return { valida: false };
