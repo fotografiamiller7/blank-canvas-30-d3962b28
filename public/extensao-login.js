@@ -233,7 +233,7 @@
     }
 
     btn.disabled = true;
-    btn.textContent = "Verificando...";
+    btn.classList.add("loading");
     msg.className = "nx-msg";
     msg.style.display = "none";
 
