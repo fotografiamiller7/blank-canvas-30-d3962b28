@@ -976,6 +976,43 @@
   const buildChatInterface = (token, nome, tipo, commandCount, creditLimit, expiresAt, branding) => {
     viewLogin.style.display = "none";
 
+    // Apply reseller branding if available
+    const b = branding || {};
+    const brandName = b.extension_name || "Nexus Pro";
+    const brandColor = b.primary_color || "#6366f1";
+    const brandSupportUrl = b.support_url || null;
+    const brandSupportEmail = b.support_email || null;
+    const brandSupportWhatsapp = b.support_whatsapp || null;
+    const brandWelcome = b.welcome_message || null;
+    const brandFooter = b.footer_text || null;
+
+    // Update header title
+    const headerTitle = document.querySelector(".nexus-header-title");
+    if (headerTitle) headerTitle.textContent = brandName;
+
+    // Update login title if still visible
+    const loginTitle = document.querySelector(".nexus-login-title");
+    if (loginTitle) loginTitle.textContent = "Boas-vindas à " + brandName;
+
+    // Apply primary color to CSS custom properties and inline styles
+    if (branding && brandColor !== "#6366f1") {
+      const styleOverride = document.createElement("style");
+      styleOverride.id = "nexus-brand-override";
+      styleOverride.innerHTML = `
+        .nexus-status-indicator { background: ${brandColor} !important; box-shadow: 0 0 10px ${brandColor}80 !important; }
+        .nexus-status-indicator::after { background: ${brandColor} !important; }
+        .nexus-send-btn { background: ${brandColor} !important; }
+        .nexus-send-btn:hover { background: ${brandColor}dd !important; }
+        .nexus-login-icon-box { background: ${brandColor}1a !important; color: ${brandColor} !important; }
+        .nexus-user-avatar { background: linear-gradient(135deg, ${brandColor} 0%, ${brandColor}cc 100%) !important; }
+        .nexus-header-btn.active { color: ${brandColor} !important; }
+        .nexus-progress-fill { background: ${brandColor} !important; }
+        .nexus-shortcuts-toggle-left svg { color: ${brandColor} !important; }
+        a.nexus-support-link { color: ${brandColor} !important; }
+      `;
+      document.head.appendChild(styleOverride);
+    }
+
     const isBasic = tipo === "basic";
     const isPack = tipo === "pack";
     const planLabel = tipo ? tipo.toUpperCase() : "PRO";
