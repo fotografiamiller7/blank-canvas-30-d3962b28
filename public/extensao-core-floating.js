@@ -973,7 +973,7 @@
   // ==========================================
   // 🏗️ CONSTRUÇÃO DINÂMICA DO CHAT
   // ==========================================
-  const buildChatInterface = (token, nome, tipo, commandCount, creditLimit, expiresAt) => {
+  const buildChatInterface = (token, nome, tipo, commandCount, creditLimit, expiresAt, branding) => {
     viewLogin.style.display = "none";
 
     const isBasic = tipo === "basic";
