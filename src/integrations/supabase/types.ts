@@ -122,9 +122,11 @@ export type Database = {
           community_sent_at: string | null
           created_at: string | null
           credit_limit: number | null
+          customer_name: string | null
           expires_at: string | null
           feedback_sent_at: string | null
           id: string
+          is_active: boolean | null
           key: string
           reminder_sent_at: string | null
           retest_sent_at: string | null
@@ -140,9 +142,11 @@ export type Database = {
           community_sent_at?: string | null
           created_at?: string | null
           credit_limit?: number | null
+          customer_name?: string | null
           expires_at?: string | null
           feedback_sent_at?: string | null
           id?: string
+          is_active?: boolean | null
           key: string
           reminder_sent_at?: string | null
           retest_sent_at?: string | null
@@ -158,9 +162,11 @@ export type Database = {
           community_sent_at?: string | null
           created_at?: string | null
           credit_limit?: number | null
+          customer_name?: string | null
           expires_at?: string | null
           feedback_sent_at?: string | null
           id?: string
+          is_active?: boolean | null
           key?: string
           reminder_sent_at?: string | null
           retest_sent_at?: string | null
