@@ -10,7 +10,9 @@ import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Store, ArrowLeft, Clock, CreditCard, Package, Timer, Crown, RefreshCw } from "lucide-react";
+import { Store, ArrowLeft, Clock, CreditCard, Package, Timer, Crown, RefreshCw, Key, Copy, CheckCircle2, History } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const PaymentModal = lazy(() => import("@/components/PaymentModal"));
 
