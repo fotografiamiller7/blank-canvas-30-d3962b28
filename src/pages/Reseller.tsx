@@ -133,6 +133,11 @@ const Reseller = () => {
     return d;
   };
 
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({ title: "Chave copiada!", description: "A chave foi copiada para a área de transferência." });
+  };
+
   if (subLoading || dataLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
