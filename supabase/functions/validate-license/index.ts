@@ -52,6 +52,8 @@ Deno.serve(async (req) => {
       );
     }
 
+    console.log("RPC result:", JSON.stringify(data));
+
     // Build response - pass through ALL fields from validar_licenca including branding
     const response: Record<string, unknown> = { ...data, templates };
 
