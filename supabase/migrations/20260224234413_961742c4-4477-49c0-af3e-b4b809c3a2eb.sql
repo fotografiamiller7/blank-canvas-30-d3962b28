@@ -1,0 +1,1 @@
+ALTER TABLE public.registration_attempts ADD COLUMN raw_error text;

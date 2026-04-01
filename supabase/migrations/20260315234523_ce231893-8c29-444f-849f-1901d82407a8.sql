@@ -1,0 +1,1 @@
+INSERT INTO app_settings (key, value) VALUES ('pack_5000_price', '499.90') ON CONFLICT (key) DO UPDATE SET value = '499.90';

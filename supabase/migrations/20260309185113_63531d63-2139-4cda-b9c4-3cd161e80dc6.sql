@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN recovery_email_sent_at timestamp with time zone DEFAULT NULL;

@@ -1,0 +1,1 @@
+DELETE FROM public.keys WHERE type = 'test' AND use_count = 0;

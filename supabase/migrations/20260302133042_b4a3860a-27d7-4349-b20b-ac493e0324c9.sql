@@ -1,0 +1,1 @@
+ALTER TABLE public.keys ADD COLUMN feedback_sent_at timestamptz DEFAULT NULL;

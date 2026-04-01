@@ -1,0 +1,1 @@
+INSERT INTO app_settings (key, value) VALUES ('pack_60_price', '50'), ('pack_90_price', '70') ON CONFLICT DO NOTHING;

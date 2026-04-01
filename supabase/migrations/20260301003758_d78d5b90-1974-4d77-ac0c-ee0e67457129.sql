@@ -1,0 +1,1 @@
+ALTER TABLE public.keys ADD COLUMN reminder_sent_at timestamptz DEFAULT NULL;

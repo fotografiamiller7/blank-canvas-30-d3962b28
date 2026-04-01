@@ -1,0 +1,1 @@
+DELETE FROM app_settings WHERE key IN ('timed_60d_price', 'timed_90d_price');

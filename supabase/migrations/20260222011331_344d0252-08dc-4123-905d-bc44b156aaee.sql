@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN referred_by text REFERENCES public.profiles(affiliate_code);

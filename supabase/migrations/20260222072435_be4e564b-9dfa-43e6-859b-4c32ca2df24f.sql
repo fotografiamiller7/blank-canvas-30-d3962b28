@@ -1,0 +1,1 @@
+INSERT INTO app_settings (key, value) VALUES ('pix_payment_gateway', 'mercadopago'), ('card_payment_gateway', 'mercadopago') ON CONFLICT (key) DO NOTHING;

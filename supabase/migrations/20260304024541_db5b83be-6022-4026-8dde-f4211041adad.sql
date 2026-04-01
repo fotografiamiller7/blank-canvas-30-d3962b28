@@ -1,0 +1,1 @@
+INSERT INTO public.blocked_email_domains (domain) VALUES ('creteanu.com');

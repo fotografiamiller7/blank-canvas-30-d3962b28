@@ -1,0 +1,1 @@
+ALTER TABLE public.keys ADD COLUMN IF NOT EXISTS credit_limit integer DEFAULT NULL;
