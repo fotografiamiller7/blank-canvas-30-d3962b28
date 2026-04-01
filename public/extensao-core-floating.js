@@ -1274,6 +1274,18 @@
       });
     });
 
+    // Auto-hide welcome message after 5 seconds
+    const welcomeMsg = document.getElementById("nexus-welcome-msg");
+    if (welcomeMsg) {
+      setTimeout(() => {
+        welcomeMsg.style.opacity = "0";
+        welcomeMsg.style.maxHeight = "0";
+        welcomeMsg.style.padding = "0 12px";
+        welcomeMsg.style.margin = "0";
+        setTimeout(() => welcomeMsg.remove(), 500);
+      }, 5000);
+    }
+
     // Collapsible shortcuts toggle
     const shortcutsToggle = document.getElementById("nexus-shortcuts-toggle");
     const shortcutsGrid = document.getElementById("nexus-shortcuts-grid");
