@@ -205,12 +205,15 @@ const Reseller = () => {
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
-            <TabsList className="grid w-full grid-cols-2 max-w-[400px]">
+            <TabsList className="grid w-full grid-cols-3 max-w-[550px]">
               <TabsTrigger value="store" className="gap-2">
                 <Store className="w-4 h-4" /> Loja
               </TabsTrigger>
               <TabsTrigger value="keys" className="gap-2">
                 <Key className="w-4 h-4" /> Minhas Chaves
+              </TabsTrigger>
+              <TabsTrigger value="customization" className="gap-2">
+                <Palette className="w-4 h-4" /> Customização
               </TabsTrigger>
             </TabsList>
 
