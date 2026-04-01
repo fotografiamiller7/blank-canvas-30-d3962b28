@@ -99,6 +99,7 @@ const Reseller = () => {
   const handlePaymentSuccess = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ["dashboard-data"] });
     queryClient.invalidateQueries({ queryKey: ["reseller-subscription"] });
+    queryClient.invalidateQueries({ queryKey: ["reseller-keys"] });
     setActivePackModal(null);
     setRenewModalOpen(false);
   }, [queryClient]);
