@@ -1109,7 +1109,7 @@
                 }
             </div>
 
-            ${brandWelcome ? `<div style="padding: 10px 12px; border-radius: 12px; background: #f0f9ff; border: 1px solid #e0f2fe; font-size: 12px; color: #0369a1; line-height: 1.5;">${brandWelcome}</div>` : ''}
+            ${brandWelcome ? `<div id="nexus-welcome-msg" style="padding: 10px 12px; border-radius: 12px; background: #f0f9ff; border: 1px solid #e0f2fe; font-size: 12px; color: #0369a1; line-height: 1.5; transition: opacity 0.5s ease, max-height 0.5s ease, padding 0.5s ease, margin 0.5s ease; max-height: 200px; overflow: hidden;">${brandWelcome}</div>` : ''}
 
             <input type="checkbox" id="custom-chat-only-toggle" style="display:none;" ${isBasic ? "disabled" : ""}>
             <input type="checkbox" id="custom-capture-toggle" style="display:none;" ${isBasic ? "disabled" : ""}>
