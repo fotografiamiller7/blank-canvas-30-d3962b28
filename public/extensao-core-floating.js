@@ -1171,10 +1171,11 @@
                     </button>
                 </div>
 
-                <a href="https://wa.me/5511993662905" target="_blank" class="nexus-support-link">
+                <a id="nexus-support-link" href="${brandSupportWhatsapp ? 'https://wa.me/' + brandSupportWhatsapp : (brandSupportUrl || 'https://wa.me/5511993662905')}" target="_blank" class="nexus-support-link">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                     Suporte
                 </a>
+                ${brandFooter ? `<div style="text-align: center; font-size: 10px; color: #94a3b8; margin-top: 4px;">${brandFooter}</div>` : ''}
             </div>
         `;
 
