@@ -10,13 +10,14 @@ import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Store, ArrowLeft, Clock, CreditCard, Package, Timer, Crown, RefreshCw, Key, Copy, CheckCircle2, History, Pencil, Check, X, Power, PowerOff, User } from "lucide-react";
+import { Store, ArrowLeft, Clock, CreditCard, Package, Timer, Crown, RefreshCw, Key, Copy, CheckCircle2, History, Pencil, Check, X, Power, PowerOff, User, Palette, Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 
 const PaymentModal = lazy(() => import("@/components/PaymentModal"));
+const ResellerCustomizationTab = lazy(() => import("@/components/reseller/ResellerCustomizationTab"));
 
 const Reseller = () => {
   const { user, signOut } = useAuth();
@@ -204,12 +205,15 @@ const Reseller = () => {
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
-            <TabsList className="grid w-full grid-cols-2 max-w-[400px]">
+            <TabsList className="grid w-full grid-cols-3 max-w-[550px]">
               <TabsTrigger value="store" className="gap-2">
                 <Store className="w-4 h-4" /> Loja
               </TabsTrigger>
               <TabsTrigger value="keys" className="gap-2">
                 <Key className="w-4 h-4" /> Minhas Chaves
+              </TabsTrigger>
+              <TabsTrigger value="customization" className="gap-2">
+                <Palette className="w-4 h-4" /> Customização
               </TabsTrigger>
             </TabsList>
 
@@ -455,6 +459,12 @@ const Reseller = () => {
                   </Table>
                 </div>
               </div>
+            </TabsContent>
+
+            <TabsContent value="customization">
+              <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>}>
+                {user && <ResellerCustomizationTab userId={user.id} />}
+              </Suspense>
             </TabsContent>
           </Tabs>
 

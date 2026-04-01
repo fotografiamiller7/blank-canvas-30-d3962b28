@@ -544,6 +544,59 @@ export type Database = {
           },
         ]
       }
+      reseller_customizations: {
+        Row: {
+          created_at: string
+          custom_logo_url: string | null
+          extension_name: string | null
+          footer_text: string | null
+          id: string
+          primary_color: string | null
+          support_email: string | null
+          support_url: string | null
+          support_whatsapp: string | null
+          updated_at: string
+          user_id: string
+          welcome_message: string | null
+        }
+        Insert: {
+          created_at?: string
+          custom_logo_url?: string | null
+          extension_name?: string | null
+          footer_text?: string | null
+          id?: string
+          primary_color?: string | null
+          support_email?: string | null
+          support_url?: string | null
+          support_whatsapp?: string | null
+          updated_at?: string
+          user_id: string
+          welcome_message?: string | null
+        }
+        Update: {
+          created_at?: string
+          custom_logo_url?: string | null
+          extension_name?: string | null
+          footer_text?: string | null
+          id?: string
+          primary_color?: string | null
+          support_email?: string | null
+          support_url?: string | null
+          support_whatsapp?: string | null
+          updated_at?: string
+          user_id?: string
+          welcome_message?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reseller_customizations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reseller_subscriptions: {
         Row: {
           created_at: string
