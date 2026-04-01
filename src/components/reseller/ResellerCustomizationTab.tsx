@@ -44,6 +44,12 @@ const ResellerCustomizationTab = ({ userId }: Props) => {
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Preview State
+  const [previewScreen, setPreviewScreen] = useState<"login" | "chat">("login");
+  const [previewDarkMode, setPreviewDarkMode] = useState(false);
+  const [previewSound, setPreviewSound] = useState(true);
+  const [previewLayout, setPreviewLayout] = useState<"floating" | "sidebar">("floating");
+
   useEffect(() => {
     const fetchCustomization = async () => {
       const { data: row, error } = await supabase
