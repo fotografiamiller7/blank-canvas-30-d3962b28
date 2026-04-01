@@ -2153,7 +2153,7 @@
       if (result.valida) {
         currentSessionId = result.session_id || restoredSessionId || null;
         persistSession(savedLicense, currentSessionId);
-        buildChatInterface(savedLicense, result.nome, result.tipo, result.command_count, result.credit_limit, result.expires_at);
+        buildChatInterface(savedLicense, result.nome, result.tipo, result.command_count, result.credit_limit, result.expires_at, result.branding);
       } else {
         localStorage.removeItem(TOKEN_STORAGE_KEY);
         clearStoredSession();
