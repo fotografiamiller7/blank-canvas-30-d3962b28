@@ -10,7 +10,7 @@ import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Store, ArrowLeft, Clock, CreditCard, Package, Timer, Crown, RefreshCw, Key, Copy, CheckCircle2, History, Pencil, Check, X, Power, PowerOff, User, Palette } from "lucide-react";
+import { Store, ArrowLeft, Clock, CreditCard, Package, Timer, Crown, RefreshCw, Key, Copy, CheckCircle2, History, Pencil, Check, X, Power, PowerOff, User, Palette, Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
