@@ -263,7 +263,7 @@
       })
       .finally(function () {
         btn.disabled = false;
-        btn.textContent = "Ativar Licença";
+        btn.classList.remove("loading");
       });
   }
 
