@@ -1077,28 +1077,28 @@
                 `
                     : ""
                 }
+
+                ${
+                  isPack && currentCreditLimit
+                    ? `
+                <div id="credit-container" class="nexus-credits-box" style="margin-top: 8px; margin-bottom: 0;">
+                    <div class="nexus-credits-header">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-2 10h9L7 22l2-10H1z"/></svg>
+                            Créditos Disponíveis
+                        </div>
+                        <span id="credit-text">${currentCommandCount} / ${currentCreditLimit}</span>
+                    </div>
+                    <div class="nexus-credits-bar-bg">
+                        <div id="credit-bar-fill" class="nexus-credits-bar-fill" style="width: ${creditPct}%; background: ${creditColor};"></div>
+                    </div>
+                </div>
+                `
+                    : ""
+                }
             </div>
 
             ${brandWelcome ? `<div style="padding: 10px 12px; border-radius: 12px; background: #f0f9ff; border: 1px solid #e0f2fe; font-size: 12px; color: #0369a1; line-height: 1.5;">${brandWelcome}</div>` : ''}
-
-            ${
-              isPack && currentCreditLimit
-                ? `
-            <div id="credit-container" class="nexus-credits-box">
-                <div class="nexus-credits-header">
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-2 10h9L7 22l2-10H1z"/></svg>
-                        Créditos Disponíveis
-                    </div>
-                    <span id="credit-text">${currentCommandCount} / ${currentCreditLimit}</span>
-                </div>
-                <div class="nexus-credits-bar-bg">
-                    <div id="credit-bar-fill" class="nexus-credits-bar-fill" style="width: ${creditPct}%; background: ${creditColor};"></div>
-                </div>
-            </div>
-            `
-                : ""
-            }
 
             <input type="checkbox" id="custom-chat-only-toggle" style="display:none;" ${isBasic ? "disabled" : ""}>
             <input type="checkbox" id="custom-capture-toggle" style="display:none;" ${isBasic ? "disabled" : ""}>
