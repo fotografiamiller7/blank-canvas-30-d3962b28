@@ -684,6 +684,7 @@ export type Database = {
           commission_rate: number | null
           cpf: string | null
           created_at: string
+          email: string | null
           fee_amount: number | null
           full_name: string | null
           id: string
@@ -699,6 +700,7 @@ export type Database = {
           status: string
           type: string | null
           user_id: string
+          username: string | null
         }
         Insert: {
           admin_notes?: string | null
@@ -706,6 +708,7 @@ export type Database = {
           commission_rate?: number | null
           cpf?: string | null
           created_at?: string
+          email?: string | null
           fee_amount?: number | null
           full_name?: string | null
           id?: string
@@ -721,6 +724,7 @@ export type Database = {
           status?: string
           type?: string | null
           user_id: string
+          username?: string | null
         }
         Update: {
           admin_notes?: string | null
@@ -728,6 +732,7 @@ export type Database = {
           commission_rate?: number | null
           cpf?: string | null
           created_at?: string
+          email?: string | null
           fee_amount?: number | null
           full_name?: string | null
           id?: string
@@ -743,6 +748,7 @@ export type Database = {
           status?: string
           type?: string | null
           user_id?: string
+          username?: string | null
         }
         Relationships: [
           {
@@ -755,6 +761,13 @@ export type Database = {
           {
             foreignKeyName: "withdrawal_requests_purchaser_id_fkey"
             columns: ["purchaser_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "withdrawal_requests_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
