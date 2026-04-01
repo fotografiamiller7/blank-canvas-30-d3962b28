@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Save, Palette, MessageSquare, Globe, Mail, Phone, Type, FileText, Loader2, Upload, Trash2, Image } from "lucide-react";
+import { Save, Palette, MessageSquare, Globe, Mail, Phone, Type, FileText, Loader2, Upload, Trash2, Image, Sun, Moon, Volume2, VolumeX, PanelRight, Move, Settings, Minimize2, Sparkles, HelpCircle, LogOut, CheckCircle2, Clock, Zap, Paperclip, Mic, Target, Send, ShieldOff, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
+import nexusIcon from "@/assets/nexus-icon.png";
 
 interface CustomizationData {
   id?: string;
