@@ -1077,28 +1077,39 @@
                 `
                     : ""
                 }
+
+                ${
+                  isPack && currentCreditLimit
+                    ? `
+                <div id="credit-container" class="nexus-credits-box" style="margin-top: 8px; margin-bottom: 0;">
+                    <div class="nexus-credits-header">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-2 10h9L7 22l2-10H1z"/></svg>
+                            Créditos Disponíveis
+                        </div>
+                        <span id="credit-text">${currentCommandCount} / ${currentCreditLimit}</span>
+                    </div>
+                    <div class="nexus-credits-bar-bg">
+                        <div id="credit-bar-fill" class="nexus-credits-bar-fill" style="width: ${creditPct}%; background: ${creditColor};"></div>
+                    </div>
+                </div>
+                `
+                    : ""
+                }
+
+                ${
+                  tipo !== "test" && tipo !== "pack" && expiresAt
+                    ? `
+                <div id="nexus-timed-info" style="margin-top: 8px; display: flex; align-items: center; gap: 6px; font-size: 11px; color: #64748b; padding: 6px 10px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Expira em: <strong id="nexus-timed-expiry">${new Date(expiresAt).toLocaleDateString("pt-BR")}</strong></span>
+                </div>
+                `
+                    : ""
+                }
             </div>
 
             ${brandWelcome ? `<div style="padding: 10px 12px; border-radius: 12px; background: #f0f9ff; border: 1px solid #e0f2fe; font-size: 12px; color: #0369a1; line-height: 1.5;">${brandWelcome}</div>` : ''}
-
-            ${
-              isPack && currentCreditLimit
-                ? `
-            <div id="credit-container" class="nexus-credits-box">
-                <div class="nexus-credits-header">
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-2 10h9L7 22l2-10H1z"/></svg>
-                        Créditos Disponíveis
-                    </div>
-                    <span id="credit-text">${currentCommandCount} / ${currentCreditLimit}</span>
-                </div>
-                <div class="nexus-credits-bar-bg">
-                    <div id="credit-bar-fill" class="nexus-credits-bar-fill" style="width: ${creditPct}%; background: ${creditColor};"></div>
-                </div>
-            </div>
-            `
-                : ""
-            }
 
             <input type="checkbox" id="custom-chat-only-toggle" style="display:none;" ${isBasic ? "disabled" : ""}>
             <input type="checkbox" id="custom-capture-toggle" style="display:none;" ${isBasic ? "disabled" : ""}>
