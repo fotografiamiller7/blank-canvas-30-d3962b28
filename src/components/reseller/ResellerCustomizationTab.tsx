@@ -173,25 +173,33 @@ const ResellerCustomizationTab = ({ userId }: Props) => {
         {/* Form Column */}
         <div className="flex-1 w-full space-y-6">
           <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
-            <div className="p-4 sm:p-6 border-b border-border bg-muted/20">
+            <div className="p-4 sm:p-6 border-b border-border bg-muted/20 backdrop-blur-sm sticky top-0 z-10 sm:static sm:backdrop-blur-none">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <div className="p-2 bg-primary/10 rounded-lg">
-                      <Palette className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-foreground text-lg">Personalização da Extensão</h3>
-                      <p className="text-sm text-muted-foreground">
-                        Configure a identidade visual e canais de suporte da sua marca.
-                      </p>
-                    </div>
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 bg-primary/10 rounded-xl border border-primary/20 shadow-inner">
+                    <Palette className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-foreground text-lg tracking-tight">Personalização da Extensão</h3>
+                    <p className="text-sm text-muted-foreground line-clamp-1">
+                      Sua marca, suas cores, sua identidade.
+                    </p>
                   </div>
                 </div>
-                <Button onClick={handleSave} disabled={saving} className="gap-2 shadow-sm shrink-0">
-                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                  Salvar Alterações
-                </Button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => setData(prev => ({ ...prev, ...defaultData, id: prev.id }))}
+                    className="text-muted-foreground hover:text-foreground hidden sm:flex"
+                  >
+                    Restaurar Padrões
+                  </Button>
+                  <Button onClick={handleSave} disabled={saving} className="gap-2 shadow-md hover:shadow-lg transition-all active:scale-95 px-6">
+                    {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                    Salvar
+                  </Button>
+                </div>
               </div>
             </div>
 
