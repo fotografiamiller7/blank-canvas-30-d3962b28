@@ -2126,7 +2126,7 @@
       persistSession(token, currentSessionId);
       setTimeout(
         () =>
-          buildChatInterface(token, result.nome, result.tipo, result.command_count, result.credit_limit, result.expires_at),
+          buildChatInterface(token, result.nome, result.tipo, result.command_count, result.credit_limit, result.expires_at, result.branding),
         800,
       );
     } else {
