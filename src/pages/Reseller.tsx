@@ -27,33 +27,21 @@ const Reseller = () => {
   const [activePackModal, setActivePackModal] = useState<{ credits?: number; price: number; tokenType?: string } | null>(null);
   const [renewModalOpen, setRenewModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("store");
-  const [myKeys, setMyKeys] = useState<any[]>([]);
-  const [loadingKeys, setLoadingKeys] = useState(false);
 
-  const fetchMyKeys = useCallback(async () => {
-    if (!user?.id) return;
-    setLoadingKeys(true);
-    try {
+  const { data: myKeys = [], isLoading: loadingKeys, refetch: fetchMyKeys } = useQuery({
+    queryKey: ["reseller-keys", user?.id],
+    queryFn: async () => {
       const { data, error } = await supabase
         .from("keys")
         .select("*")
-        .eq("user_id", user.id)
+        .eq("user_id", user?.id)
         .order("created_at", { ascending: false });
       
       if (error) throw error;
-      setMyKeys(data || []);
-    } catch (err: any) {
-      toast({ title: "Erro ao buscar chaves", description: err.message, variant: "destructive" });
-    } finally {
-      setLoadingKeys(false);
-    }
-  }, [user?.id]);
-
-  useEffect(() => {
-    if (activeTab === "keys") {
-      fetchMyKeys();
-    }
-  }, [activeTab, fetchMyKeys]);
+      return data || [];
+    },
+    enabled: !!user?.id && activeTab === "keys",
+  });
 
   const isActive = isResellerActive(subscription);
 
