@@ -993,6 +993,7 @@
     const brandSupportWhatsapp = b.support_whatsapp || null;
     const brandWelcome = b.welcome_message || null;
     const brandFooter = b.footer_text || null;
+    const brandLogoUrl = b.custom_logo_url || null;
 
     // Update header title
     const headerTitle = document.querySelector(".nexus-header-title");
