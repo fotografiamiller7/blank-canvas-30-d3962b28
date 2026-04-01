@@ -1047,7 +1047,10 @@
             <div class="nexus-user-card">
                 <div class="nexus-user-card-header">
                     <div class="nexus-user-info">
-                        <div class="nexus-user-avatar">${(nome || "U").substring(0, 2).toUpperCase()}</div>
+                        ${brandLogoUrl
+                          ? `<img src="${brandLogoUrl}" alt="Logo" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0;">`
+                          : `<div class="nexus-user-avatar">${(nome || "U").substring(0, 2).toUpperCase()}</div>`
+                        }
                         <div>
                             <div class="nexus-user-name">${nome || "Usuário"}</div>
                             <div class="nexus-user-meta">
