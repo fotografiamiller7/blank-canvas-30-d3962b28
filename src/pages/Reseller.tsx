@@ -281,7 +281,7 @@ const Reseller = () => {
                       <Key className="w-5 h-5 text-primary" />
                       <h3 className="font-bold text-foreground">Gerenciamento de Chaves</h3>
                     </div>
-                    <Button variant="outline" size="sm" onClick={fetchMyKeys} disabled={loadingKeys} className="gap-2">
+                    <Button variant="outline" size="sm" onClick={() => fetchMyKeys()} disabled={loadingKeys} className="gap-2">
                       <RefreshCw className={`w-3.5 h-3.5 ${loadingKeys ? "animate-spin" : ""}`} /> Atualizar
                     </Button>
                   </div>
