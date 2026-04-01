@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Save, Palette, MessageSquare, Globe, Mail, Phone, Type, FileText, Loader2 } from "lucide-react";
+import { Save, Palette, MessageSquare, Globe, Mail, Phone, Type, FileText, Loader2, Upload, Trash2, Image } from "lucide-react";
 
 interface CustomizationData {
   id?: string;
@@ -16,6 +16,7 @@ interface CustomizationData {
   welcome_message: string;
   footer_text: string;
   primary_color: string;
+  custom_logo_url: string;
 }
 
 const defaultData: CustomizationData = {
@@ -26,6 +27,7 @@ const defaultData: CustomizationData = {
   welcome_message: "",
   footer_text: "",
   primary_color: "#3B82F6",
+  custom_logo_url: "",
 };
 
 interface Props {
@@ -36,6 +38,8 @@ const ResellerCustomizationTab = ({ userId }: Props) => {
   const [data, setData] = useState<CustomizationData>(defaultData);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const fetchCustomization = async () => {
@@ -56,12 +60,60 @@ const ResellerCustomizationTab = ({ userId }: Props) => {
           welcome_message: r.welcome_message || "",
           footer_text: r.footer_text || "",
           primary_color: r.primary_color || defaultData.primary_color,
+          custom_logo_url: r.custom_logo_url || "",
         });
       }
       setLoading(false);
     };
     fetchCustomization();
   }, [userId]);
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast({ title: "Formato inválido", description: "Envie apenas imagens PNG, JPG ou WEBP.", variant: "destructive" });
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast({ title: "Arquivo muito grande", description: "O logo deve ter no máximo 2MB.", variant: "destructive" });
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "png";
+      const filePath = `${userId}/logo.${ext}`;
+
+      // Remove old logo if exists
+      await supabase.storage.from("reseller-logos").remove([filePath]);
+
+      const { error: uploadError } = await supabase.storage
+        .from("reseller-logos")
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage
+        .from("reseller-logos")
+        .getPublicUrl(filePath);
+
+      const logoUrl = urlData.publicUrl + "?t=" + Date.now();
+      setData(prev => ({ ...prev, custom_logo_url: logoUrl }));
+      toast({ title: "Logo enviado!", description: "O logo será salvo quando você clicar em Salvar." });
+    } catch {
+      toast({ title: "Erro no upload", description: "Não foi possível enviar o logo.", variant: "destructive" });
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const handleRemoveLogo = () => {
+    setData(prev => ({ ...prev, custom_logo_url: "" }));
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -75,6 +127,7 @@ const ResellerCustomizationTab = ({ userId }: Props) => {
         welcome_message: data.welcome_message.trim() || null,
         footer_text: data.footer_text.trim() || null,
         primary_color: data.primary_color || defaultData.primary_color,
+        custom_logo_url: data.custom_logo_url.trim() || null,
         updated_at: new Date().toISOString(),
       };
 
@@ -174,6 +227,54 @@ const ResellerCustomizationTab = ({ userId }: Props) => {
                 <p className="text-[11px] text-muted-foreground">Cor principal dos botões e elementos da extensão.</p>
               </div>
             </div>
+
+            {/* Logo Upload */}
+            <div className="space-y-2">
+              <Label className="flex items-center gap-1.5">
+                <Image className="w-3.5 h-3.5" /> Logo da Extensão
+              </Label>
+              <div className="flex items-center gap-4">
+                {data.custom_logo_url ? (
+                  <div className="relative group">
+                    <img
+                      src={data.custom_logo_url}
+                      alt="Logo"
+                      className="w-16 h-16 rounded-full object-cover border-2 border-border"
+                    />
+                    <button
+                      onClick={handleRemoveLogo}
+                      className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="w-16 h-16 rounded-full border-2 border-dashed border-border flex items-center justify-center bg-muted/30">
+                    <Image className="w-6 h-6 text-muted-foreground" />
+                  </div>
+                )}
+                <div className="flex flex-col gap-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleLogoUpload}
+                    className="hidden"
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading}
+                    className="gap-2"
+                  >
+                    {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    {uploading ? "Enviando..." : "Enviar Logo"}
+                  </Button>
+                  <p className="text-[11px] text-muted-foreground">PNG, JPG ou WEBP. Máx 2MB. Exibido no avatar do usuário.</p>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Suporte */}
@@ -260,9 +361,13 @@ const ResellerCustomizationTab = ({ userId }: Props) => {
         <h4 className="text-sm font-semibold text-foreground mb-4">Pré-visualização</h4>
         <div className="bg-background border border-border rounded-lg p-4 max-w-sm mx-auto space-y-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: data.primary_color }}>
-              <span className="text-white text-xs font-bold">{data.extension_name.charAt(0)}</span>
-            </div>
+            {data.custom_logo_url ? (
+              <img src={data.custom_logo_url} alt="Logo" className="w-8 h-8 rounded-full object-cover" />
+            ) : (
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: data.primary_color }}>
+                <span className="text-white text-xs font-bold">{data.extension_name.charAt(0)}</span>
+              </div>
+            )}
             <span className="font-bold text-sm text-foreground">{data.extension_name || "Nexxus PRO"}</span>
           </div>
           {data.welcome_message && (
