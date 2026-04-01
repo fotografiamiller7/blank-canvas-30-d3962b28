@@ -29,6 +29,9 @@ const Reseller = () => {
   const [activePackModal, setActivePackModal] = useState<{ credits?: number; price: number; tokenType?: string } | null>(null);
   const [renewModalOpen, setRenewModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("store");
+  const [editingCustomer, setEditingCustomer] = useState<string | null>(null);
+  const [customerNameInput, setCustomerNameInput] = useState("");
+  const [togglingKey, setTogglingKey] = useState<string | null>(null);
 
   const { data: myKeys = [], isLoading: loadingKeys, refetch: fetchMyKeys } = useQuery({
     queryKey: ["reseller-keys", user?.id],
